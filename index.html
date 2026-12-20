@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ScrapLink</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 480px;
+      margin: auto;
+      background: white;
+      padding: 22px;
+      border-radius: 15px;
+      text-align: center;
+    }
+    h1 { color: #159447; }
+    .btn {
+      width: 100%;
+      padding: 16px;
+      margin: 10px 0;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .sell { background: #159447; }
+    .buy { background: #1976d2; }
+    input, select {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+    .submit {
+      background: #159447;
+      color: white;
+      border: 0;
+      padding: 14px;
+      width: 100%;
+      border-radius: 8px;
+      font-size: 17px;
+    }
+    #listingForm { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>♻️ ScrapLink</h1>
+    <p>Scrap Buying & Selling Marketplace</p>
+    <p>మీ పాత వస్తువులకు మంచి ధర పొందండి</p>
+
+    <button class="btn sell" onclick="showForm()">SELL SCRAP</button>
+    <button class="btn buy" onclick="showMessage()">BUY SCRAP</button>
+
+    <div id="listingForm">
+      <h2>Scrap Listing</h2>
+      <input id="category" placeholder="Scrap Category">
+      <input id="weight" type="number" placeholder="Weight in KG">
+      <input id="location" placeholder="Village / Town">
+      <button class="submit" onclick="submitListing()">Publish Listing</button>
+    </div>
+
+    <p id="message"></p>
+  </div>
+
+  <script>
+    function showForm() {
+      document.getElementById("listingForm").style.display = "block";
+      document.getElementById("message").textContent = "";
+    }
+
+    function showMessage() {
+      document.getElementById("message").textContent =
+        "Buyer section will be added next.";
+    }
+
+    function submitListing() {
+      const category = document.getElementById("category").value;
+      const weight = document.getElementById("weight").value;
+      const location = document.getElementById("location").value;
+
+      if (!category || !weight || !location) {
+        alert("Please fill all details");
+        return;
+      }
+
+      document.getElementById("message").textContent =
+        "Listing preview: " + category + " | " +
+        weight + " KG | " + location +
+        ". This is a demo; it has not been saved.";
+    }
+  </script>
+</body>
+</html>
