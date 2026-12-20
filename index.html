@@ -1,105 +1,114 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="te">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ScrapLink</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f5f7fa;
-      margin: 0;
-      padding: 20px;
-    }
-    .container {
-      max-width: 480px;
-      margin: auto;
-      background: white;
-      padding: 22px;
-      border-radius: 15px;
-      text-align: center;
-    }
-    h1 { color: #159447; }
-    .btn {
-      width: 100%;
-      padding: 16px;
-      margin: 10px 0;
-      border: 0;
-      border-radius: 10px;
-      color: white;
-      font-size: 20px;
-      font-weight: bold;
-    }
-    .sell { background: #159447; }
-    .buy { background: #1976d2; }
-    input, select {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-    .submit {
-      background: #159447;
-      color: white;
-      border: 0;
-      padding: 14px;
-      width: 100%;
-      border-radius: 8px;
-      font-size: 17px;
-    }
-    #listingForm { display: none; }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <h1>♻️ ScrapLink</h1>
-    <p>Scrap Buying & Selling Marketplace</p>
-    <p>మీ పాత వస్తువులకు మంచి ధర పొందండి</p>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><title>ScrapLink Stage 6</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#17212b;font-family:system-ui,Arial}.app{max-width:520px;margin:auto;min-height:100vh;background:#fff}
+header{padding:18px;border-bottom:1px solid #e6ebee}.brand{font-size:25px;font-weight:850;color:#117a48}.sub,.muted{font-size:13px;color:#667085}
+main{padding:15px}.tabs{display:flex;gap:8px;margin-bottom:14px}button{border:0;border-radius:11px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer}.tab{flex:1;background:#edf1f3}.tab.active{background:#117a48;color:white}
+.panel{border:1px solid #e3e9ec;border-radius:15px;padding:14px;margin:12px 0}h2{font-size:18px;margin:0 0 10px}h3{font-size:16px;margin:8px 0}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}input,select{width:100%;padding:12px;border:1px solid #ccd5da;border-radius:10px;font-size:15px;background:white}
+.primary{width:100%;background:#117a48;color:white;margin-top:12px}.blue{background:#1769aa;color:white}.pill{display:inline-block;padding:4px 9px;border-radius:20px;background:#eaf7ef;color:#117a48;font-size:12px;font-weight:700}
+.notice{background:#fff7e5;color:#79580b;padding:11px;border-radius:10px;font-size:13px;line-height:1.45}.offer{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f6f8f9;padding:9px;border-radius:10px;margin-top:8px}
+.hidden{display:none}.empty{text-align:center;color:#667085;padding:20px}.status{font-size:12px;color:#667085;margin-top:7px}footer{text-align:center;color:#7b8794;font-size:12px;padding:18px}
+</style></head><body><div class="app">
+<header><div class="brand">♻ ScrapLink</div><div class="sub">Stage 6 · Firebase Cloud Starter</div></header>
+<main>
+<div class="panel"><b>Connection status:</b> <span id="status" class="pill">Checking…</span><div class="muted" id="userInfo"></div></div>
+<div class="tabs"><button id="st" class="tab active" onclick="show('seller')">SELLER</button><button id="bt" class="tab" onclick="show('buyer')">BUYER</button></div>
+<section id="seller">
+<div class="panel"><h2>కొత్త Scrap Listing</h2>
+<label>Scrap రకం</label><select id="cat"><option>Iron</option><option>Plastic</option><option>Paper</option><option>Aluminium</option><option>Copper</option><option>Glass Bottles</option><option>Other</option></select>
+<label>బరువు (KG)</label><input id="kg" type="number" min="1" placeholder="ఉదా: 100">
+<label>ప్రాంతం</label><input id="loc" placeholder="గ్రామం / పట్టణం">
+<div class="muted">Listing fee ₹5 · ఈ starterలో payment లేదు.</div>
+<button class="primary" onclick="addListing()">Publish Listing</button></div>
+<div class="panel"><h2>నా Listings & Offers</h2><div id="mine" class="empty">Firebase connect అయిన తర్వాత listings కనిపిస్తాయి.</div></div>
+</section>
+<section id="buyer" class="hidden"><div class="notice">Firebase connect అయినప్పుడు ఇతర users active listings ఇక్కడ కనిపిస్తాయి.</div><div id="available" class="empty">Loading…</div></section>
+</main><footer>Firebase starter · Real payments and production security not enabled</footer></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import { getFirestore, collection, addDoc, doc, getDocs, query, where, orderBy, onSnapshot, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-    <button class="btn sell" onclick="showForm()">SELL SCRAP</button>
-    <button class="btn buy" onclick="showMessage()">BUY SCRAP</button>
-
-    <div id="listingForm">
-      <h2>Scrap Listing</h2>
-      <input id="category" placeholder="Scrap Category">
-      <input id="weight" type="number" placeholder="Weight in KG">
-      <input id="location" placeholder="Village / Town">
-      <button class="submit" onclick="submitListing()">Publish Listing</button>
-    </div>
-
-    <p id="message"></p>
-  </div>
-
-  <script>
-    function showForm() {
-      document.getElementById("listingForm").style.display = "block";
-      document.getElementById("message").textContent = "";
-    }
-
-    function showMessage() {
-      document.getElementById("message").textContent =
-        "Buyer section will be added next.";
-    }
-
-    function submitListing() {
-      const category = document.getElementById("category").value;
-      const weight = document.getElementById("weight").value;
-      const location = document.getElementById("location").value;
-
-      if (!category || !weight || !location) {
-        alert("Please fill all details");
-        return;
-      }
-
-      document.getElementById("message").textContent =
-        "Listing preview: " + category + " | " +
-        weight + " KG | " + location +
-        ". This is a demo; it has not been saved.";
-    }
-  </script>
-</body>
-</html>
+/* Firebase Console -> Project settings -> Your apps -> Web app config లోని values ఇక్కడ పెట్టండి. */
+const firebaseConfig = {
+  apiKey: "AIzaSyBBxMRhzNlFJBTTIE5KBYBPgdab3qWW6bA",
+  authDomain: "scraplink-ea919.firebaseapp.com",
+  projectId: "scraplink-ea919",
+  storageBucket: "scraplink-ea919.firebasestorage.app",
+  messagingSenderId: "661420696627",
+  appId: "1:661420696627:web:4396450a989d9cc376af46",
+  measurementId: "G-JWMBYRTGLM"
+};
+let db, auth, currentUser=null, unsubMine=null, unsubAll=null;
+const statusEl=document.getElementById('status');
+const configured=Object.values(firebaseConfig).every(v=>v && !String(v).startsWith('PASTE_'));
+if(!configured){
+ statusEl.textContent='Firebase setup needed';
+ document.getElementById('userInfo').textContent='READMEలో ఉన్న setup steps పూర్తి చేసి firebaseConfig values పెట్టండి.';
+ document.getElementById('mine').textContent='Firebase config పెట్టిన తర్వాత మీ listings కనిపిస్తాయి.';
+ document.getElementById('available').textContent='Firebase config పెట్టిన తర్వాత listings కనిపిస్తాయి.';
+}else{
+ try{
+  const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
+  await signInAnonymously(auth);
+  onAuthStateChanged(auth,u=>{
+   currentUser=u;
+   if(u){statusEl.textContent='Connected';document.getElementById('userInfo').textContent='Demo user ID: '+u.uid.slice(0,8)+'…';listenMine();listenAll();}
+  });
+ }catch(e){statusEl.textContent='Connection error';document.getElementById('userInfo').textContent=e.message;console.error(e);}
+}
+window.show=(which)=>{
+ document.getElementById('seller').classList.toggle('hidden',which!=='seller');
+ document.getElementById('buyer').classList.toggle('hidden',which!=='buyer');
+ document.getElementById('st').classList.toggle('active',which==='seller');
+ document.getElementById('bt').classList.toggle('active',which==='buyer');
+};
+window.addListing=async()=>{
+ if(!db||!currentUser){alert('ముందుగా Firebase setup చేయాలి.');return}
+ const category=document.getElementById('cat').value,weight=Number(document.getElementById('kg').value),place=document.getElementById('loc').value.trim();
+ if(!weight||weight<1||!place){alert('బరువు, ప్రాంతం నమోదు చేయండి.');return}
+ try{await addDoc(collection(db,'listings'),{category,weight,place,sellerId:currentUser.uid,createdAt:serverTimestamp(),expiresAt:Date.now()+86400000,status:'active',selectedBuyerId:null});alert('Cloud databaseలో listing save అయింది.');}
+ catch(e){alert('Save కాలేదు: '+e.message)}
+};
+function listenMine(){
+ if(unsubMine)unsubMine();
+ const q=query(collection(db,'listings'),where('sellerId','==',currentUser.uid));
+ unsubMine=onSnapshot(q,async snap=>{
+  const root=document.getElementById('mine');
+  if(snap.empty){root.className='empty';root.textContent='మీ listings ఇంకా లేవు.';return}
+  root.className='';
+  const cards=[];
+  for(const d of snap.docs){
+   const x=d.data(),offersSnap=await getDocs(collection(db,'listings',d.id,'offers'));
+   const expired=typeof x.expiresAt==='number'&&Date.now()>x.expiresAt;
+   cards.push(`<div class="panel"><span class="pill">${expired?'Expired':x.status||'Active'}</span><h3>${safe(x.category)} · ${x.weight} KG</h3><div class="muted">${safe(x.place)}</div><p><b>Offers: ${offersSnap.size}</b></p>${offersSnap.docs.map(o=>{let a=o.data();return `<div class="offer"><span>₹${a.price}/KG</span>${x.selectedBuyerId===a.buyerId?'<span class="pill">Selected</span>':(!expired?`<button class="blue" onclick="chooseBuyer('${d.id}','${a.buyerId}')">Select</button>`:'')}</div>`}).join('')}</div>`);
+  }
+  root.innerHTML=cards.join('');
+ });
+}
+function listenAll(){
+ if(unsubAll)unsubAll();
+ const q=query(collection(db,'listings'),where('status','==','active'));
+ unsubAll=onSnapshot(q,snap=>{
+  const root=document.getElementById('available'),docs=snap.docs.filter(d=>!d.data().expiresAt||Date.now()<d.data().expiresAt);
+  if(!docs.length){root.className='empty';root.textContent='Active listings లేవు.';return}
+  root.className='';
+  root.innerHTML=docs.map(d=>{let x=d.data();return `<div class="panel"><span class="pill">Active</span><h3>${safe(x.category)} · ${x.weight} KG</h3><div class="muted">${safe(x.place)}</div><label>Offer ధర (₹ / KG)</label><input id="offer-${d.id}" type="number" min="1" placeholder="ఉదా: 30"><button class="primary" onclick="submitOffer('${d.id}')">Submit Offer</button></div>`}).join('');
+ });
+}
+window.submitOffer=async(id)=>{
+ if(!currentUser)return;let price=Number(document.getElementById('offer-'+id).value);
+ if(!price||price<1){alert('Offer ధర నమోదు చేయండి');return}
+ try{await addDoc(collection(db,'listings',id,'offers'),{buyerId:currentUser.uid,price,createdAt:serverTimestamp()});alert('Offer cloud databaseలో save అయింది.');}
+ catch(e){alert('Offer save కాలేదు: '+e.message)}
+};
+window.chooseBuyer=async(id,buyerId)=>{
+ try{await updateDoc(doc(db,'listings',id),{selectedBuyerId:buyerId,status:'selected'});alert('Buyer selected.');}
+ catch(e){alert('Select కాలేదు: '+e.message)}
+};
+function safe(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script></body></html>
